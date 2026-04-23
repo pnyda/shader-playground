@@ -33,7 +33,7 @@ Shader "Tutorial/001-004_Basic_Unlit"{
 			};
 
 			//the data thats passed from the vertex to the fragment shader and interpolated by the rasterizer
-			struct v2f{
+			struct v2f {
 				float4 position : SV_POSITION;
 				float2 uv : TEXCOORD0;
 			};
@@ -49,9 +49,9 @@ Shader "Tutorial/001-004_Basic_Unlit"{
 			}
 
 			//the fragment shader function
-			fixed4 frag(v2f i) : SV_TARGET{
+			fixed3 frag(v2f i) : SV_TARGET{
 			    //read the texture color at the uv coordinate
-				fixed4 col = tex2D(_MainTex, i.uv);
+				fixed3 col = tex2D(_MainTex, i.uv);
 				//multiply the texture color and tint color
 				col *= _Color;
 				//return the final color to be drawn on screen
