@@ -2,7 +2,7 @@ Shader "Tutorial/001-004_Basic_Unlit"{
 	//show values to edit in inspector
 	Properties{
 		_Color ("Tint", Color) = (0, 0, 0, 1)
-		_MainTex ("Texture", 2D) = "white" {}
+		_MainTex ("Texture", 2D) = "red" {}
 	}
 
 	SubShader{
