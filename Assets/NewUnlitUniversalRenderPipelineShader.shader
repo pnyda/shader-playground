@@ -1,58 +1,65 @@
-Shader "Custom/NewUnlitUniversalRenderPipelineShader"
-{
-    Properties
-    {
-        [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
-        [MainTexture] _BaseMap("Base Map", 2D) = "white" {}
-    }
+Shader "Tutorial/001-004_Basic_Unlit"{
+	//show values to edit in inspector
+	Properties{
+		_Color ("Tint", Color) = (0, 0, 0, 1)
+		_MainTex ("Texture", 2D) = "white" {}
+	}
 
-    SubShader
-    {
-        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" }
+	SubShader{
+		//the material is completely non-transparent and is rendered at the same time as the other opaque geometry
+		Tags{ "RenderType"="Opaque" "Queue"="Geometry" }
 
-        Pass
-        {
-            HLSLPROGRAM
+		Pass{
+			CGPROGRAM
 
-            #pragma vertex vert
-            #pragma fragment frag
+			//include useful shader functions
+			#include "UnityCG.cginc"
 
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			//define vertex and fragment shader functions
+			#pragma vertex vert
+			#pragma fragment frag
 
-            struct Attributes
-            {
-                float4 positionOS : POSITION;
-                float2 uv : TEXCOORD0;
-            };
+			//texture and transforms of the texture
+			sampler2D _MainTex;
+			float4 _MainTex_ST;
 
-            struct Varyings
-            {
-                float4 positionHCS : SV_POSITION;
-                float2 uv : TEXCOORD0;
-            };
+			//tint of the texture
+			fixed4 _Color;
 
-            TEXTURE2D(_BaseMap);
-            SAMPLER(sampler_BaseMap);
+			//the mesh data thats read by the vertex shader
+			struct appdata{
+				float4 vertex : POSITION;
+				float2 uv : TEXCOORD0;
+			};
 
-            CBUFFER_START(UnityPerMaterial)
-                half4 _BaseColor;
-                float4 _BaseMap_ST;
-            CBUFFER_END
+			//the data thats passed from the vertex to the fragment shader and interpolated by the rasterizer
+			struct v2f{
+				float4 position : SV_POSITION;
+				float2 uv : TEXCOORD0;
+			};
 
-            Varyings vert(Attributes IN)
-            {
-                Varyings OUT;
-                OUT.positionHCS = TransformObjectToHClip(IN.positionOS.xyz);
-                OUT.uv = TRANSFORM_TEX(IN.uv, _BaseMap);
-                return OUT;
-            }
+			//the vertex shader function
+			v2f vert(appdata v){
+				v2f o;
+				//convert the vertex positions from object space to clip space so they can be rendered correctly
+				o.position = UnityObjectToClipPos(v.vertex);
+				//apply the texture transforms to the UV coordinates and pass them to the v2f struct
+				o.uv = TRANSFORM_TEX(v.uv, _MainTex);
+				return o;
+			}
 
-            half4 frag(Varyings IN) : SV_Target
-            {
-                half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv) * _BaseColor;
-                return color;
-            }
-            ENDHLSL
-        }
-    }
+			//the fragment shader function
+			fixed4 frag(v2f i) : SV_TARGET{
+			    //read the texture color at the uv coordinate
+				fixed4 col = tex2D(_MainTex, i.uv);
+				//multiply the texture color and tint color
+				col *= _Color;
+				//return the final color to be drawn on screen
+				return col;
+			}
+
+			ENDCG
+		}
+	}
+	Fallback "VertexLit"
 }
