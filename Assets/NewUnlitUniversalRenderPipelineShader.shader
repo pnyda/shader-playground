@@ -50,10 +50,13 @@ Shader "Tutorial/001-004_Basic_Unlit"{
 
 			//the fragment shader function
 			fixed3 frag(v2f i) : SV_TARGET{
-			    //read the texture color at the uv coordinate
-				fixed3 col = tex2D(_MainTex, i.uv);
-				//multiply the texture color and tint color
-				col *= _Color;
+			    //gradient from UV coordinates
+				fixed3 grad = half3(i.uv, 0.5);
+				//cycling color over time
+				half t = _Time.y;
+				fixed3 cycle = half3(sin(t), sin(t + 2.0), sin(t + 4.0)) * 0.5 + 0.5;
+				//combine both
+				fixed3 col = grad * cycle;
 				//return the final color to be drawn on screen
 				return col;
 			}
